@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/.angular
+**/dist
+**/bin
+**/obj
+**/.vs
+**/coverage
+**/.vscode
+**/npm-debug.log*

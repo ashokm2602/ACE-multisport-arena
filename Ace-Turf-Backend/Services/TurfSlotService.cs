@@ -75,10 +75,11 @@ namespace Ace_Turf_Backend.Services
                 {
                     var today = DateTime.Today;
                     var endDate = date.Date;
+                    var endExclusive = endDate.AddDays(1);
 
                     var existingSlots = await _context.TurfSlots
                         .Where(ts => ts.SlotDate >= today &&
-                                     ts.SlotDate < endDate)
+                                     ts.SlotDate < endExclusive)
                         .Select(ts => new
                         {
                             SlotDate = ts.SlotDate.Date,
@@ -93,7 +94,7 @@ namespace Ace_Turf_Backend.Services
 
                     var newSlots = new List<TurfSlot>();
 
-                    for (var d = today; d < endDate; d = d.AddDays(1))
+                    for (var d = today; d <= endDate; d = d.AddDays(1))
                     {
                         for (var hour = 0; hour < 24; hour++)
                         {

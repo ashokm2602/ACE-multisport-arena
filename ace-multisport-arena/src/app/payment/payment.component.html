@@ -1,0 +1,34 @@
+<main class="payment-page">
+  <header class="payment-header">
+    <a class="payment-brand" routerLink="/" aria-label="Ace Multisports Arena home">
+      <span class="brand-mark">A</span><span>ACE <small>MULTISPORTS ARENA</small></span>
+    </a>
+    <a routerLink="/turf" class="back-link">Back to turf</a>
+  </header>
+
+  <section class="payment-content">
+    <p class="eyebrow">ACE TURF · CHECKOUT</p>
+    <h1>REVIEW YOUR<br><span>BOOKING.</span></h1>
+    <p class="intro">Review your selected slots and booking total below.</p>
+
+    <p class="state-message" *ngIf="loading()">Loading your booking…</p>
+    <div class="state-message error" *ngIf="!loading() && error()" role="alert">
+      {{ error() }} <a routerLink="/turf">Return to booking</a>
+    </div>
+
+    <section class="checkout-card" *ngIf="booking() as currentBooking">
+      <div class="card-heading"><div><p class="eyebrow">BOOKING #{{ currentBooking.id }}</p><h2>Booking summary</h2></div><span class="status">{{ currentBooking.status }}</span></div>
+      <p class="booking-date">{{ formatDate(currentBooking.bookingItems[0].startDateTime) }}</p>
+      <ul class="slot-list">
+        <li *ngFor="let item of currentBooking.bookingItems">
+          <span>{{ formatTime(item.startDateTime) }} – {{ formatTime(item.endDateTime) }}</span>
+          <strong>{{ item.price | currency:'INR':'symbol':'1.0-2' }}</strong>
+        </li>
+      </ul>
+      <div class="total"><span>Total due</span><strong>{{ currentBooking.totalAmount | currency:'INR':'symbol':'1.0-2' }}</strong></div>
+      <div class="payment-note"><span class="note-icon">i</span><p>Online payment is not connected yet. Your booking is saved as pending; payment has not been collected.</p></div>
+      <a class="return-button" routerLink="/turf">Return to turf schedule</a>
+    </section>
+  </section>
+  <footer><span>ACE MULTISPORT ARENA</span><span>BOOKING DETAILS</span></footer>
+</main>

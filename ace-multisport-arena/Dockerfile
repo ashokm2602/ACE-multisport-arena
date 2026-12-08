@@ -1,4 +1,4 @@
-# Build the Angular application and its SSR Node server.
+# Build the Angular client-side application.
 FROM node:22-alpine AS build
 
 WORKDIR /app
@@ -9,18 +9,10 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# Run the production Angular SSR server without shipping build dependencies.
-FROM node:22-alpine AS runtime
+# Serve the static SPA and proxy API requests to the backend.
+FROM nginx:alpine AS runtime
 
-ENV NODE_ENV=production \
-    PORT=4000
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist/ace-multisport-arena/browser/ /usr/share/nginx/html/
 
-WORKDIR /app
-
-COPY --from=build --chown=node:node /app/dist/ace-multisport-arena ./dist/ace-multisport-arena
-
-USER node
-
-EXPOSE 4000
-
-CMD ["node", "dist/ace-multisport-arena/server/server.mjs"]
+EXPOSE 80

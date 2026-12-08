@@ -1,0 +1,18 @@
+services:
+  backend:
+    build:
+      context: ./Ace-Turf-Backend
+      dockerfile: Dockerfile
+    environment:
+      ConnectionStrings__DefaultConnection: ${ACE_SQL_CONNECTION_STRING:?Set ACE_SQL_CONNECTION_STRING in .env}
+    expose:
+      - "8080"
+
+  frontend:
+    build:
+      context: ./ace-multisport-arena
+      dockerfile: Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
