@@ -7,7 +7,9 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class Api {
-  private readonly baseUrl = 'https://localhost:7243/api';
+  private readonly baseUrl = typeof window !== 'undefined' && window.location.port === '4200'
+    ? 'https://localhost:7243/api'
+    : '/api';
 
   constructor(private readonly http: HttpClient) {}
 

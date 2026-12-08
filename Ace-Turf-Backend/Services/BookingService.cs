@@ -90,15 +90,40 @@ namespace Ace_Turf_Backend.Services
                     .ToList()
             };
         }
-        public async Task<BookingResponse> GetBookingByIdAsync(long bookingId, long userId)
+        public async Task<BookingResponse?> GetBookingByIdAsync(long bookingId, long userId)
         {
-            // Implementation for retrieving a booking by ID
-            throw new NotImplementedException();
+            var booking = await _context.Bookings
+                .AsNoTracking()
+                .Include(item => item.BookingItems)
+                    .ThenInclude(item => item.TurfSlot)
+                .SingleOrDefaultAsync(item => item.Id == bookingId);
+
+            return booking is null ? null : ToResponse(booking);
         }
-        public async Task<List<BookingResponse>> GetBookingsByUserIdAsync(long userId)
+        public Task<List<BookingResponse>> GetBookingsByUserIdAsync(long userId)
         {
-            // Implementation for retrieving bookings by user ID
-            throw new NotImplementedException();
+            throw new NotImplementedException("Bookings are not associated with customer accounts yet.");
+        }
+        private static BookingResponse ToResponse(Booking booking)
+        {
+            return new BookingResponse
+            {
+                Id = booking.Id,
+                BookingDate = booking.BookingDate,
+                Status = booking.Status,
+                TotalAmount = booking.TotalAmount,
+                BookingItems = booking.BookingItems
+                    .Select(item => new BookingItemResponse
+                    {
+                        Id = item.Id,
+                        TurfSlotId = item.TurfSlotId,
+                        StartDateTime = item.TurfSlot.SlotDate.Date + item.TurfSlot.StartTime,
+                        EndDateTime = item.TurfSlot.SlotDate.Date + item.TurfSlot.EndTime
+                            + (item.TurfSlot.EndTime <= item.TurfSlot.StartTime ? TimeSpan.FromDays(1) : TimeSpan.Zero),
+                        Price = item.Price
+                    })
+                    .ToList()
+            };
         }
         public async Task<List<BookingResponse>> GetAllBookingsAsync()
         {

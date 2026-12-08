@@ -1,8 +1,9 @@
 import { Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { of, switchMap } from 'rxjs';
+import { BookingService } from '../features/bookings/booking.service';
 import { TurfSlot, TurfSlotService } from '../features/slots/turSlotService';
 
 @Component({
@@ -15,20 +16,34 @@ export class TurfBookingComponent {
   slots = signal<TurfSlot[]>([]);
   loadingSlots = signal(false);
   slotsError = signal('');
+  bookingError = signal('');
+  submittingBooking = signal(false);
   selectedSlotDetails = computed(() =>
     this.slots().filter((slot) => this.selectedSlots().includes(slot.id)),
+  );
+  selectedTotal = computed(() =>
+    this.selectedSlotDetails().reduce((total, slot) => total + slot.price, 0),
   );
   readonly minDate = new Date().toISOString().slice(0, 10);
 
   private requestNumber = 0;
 
-  constructor(private readonly turfSlotService: TurfSlotService) {}
+  constructor(
+    private readonly turfSlotService: TurfSlotService,
+    private readonly bookingService: BookingService,
+    private readonly router: Router,
+  ) {}
+
+  get canSubmitBooking(): boolean {
+    return this.selectedSlots().length > 0 && !this.submittingBooking();
+  }
 
   onDateChange(date: string): void {
     const request = ++this.requestNumber;
     this.selectedSlots.set([]);
     this.slots.set([]);
     this.slotsError.set('');
+    this.bookingError.set('');
     this.loadingSlots.set(Boolean(date));
     if (!date) return;
 
@@ -53,9 +68,28 @@ export class TurfBookingComponent {
   }
 
   toggleSlot(slotId: number): void {
+    this.bookingError.set('');
     this.selectedSlots.update((selected) => selected.includes(slotId)
       ? selected.filter((id) => id !== slotId)
       : [...selected, slotId]);
+  }
+
+  submitBooking(): void {
+    const slotIds = this.selectedSlots();
+    if (slotIds.length === 0 || this.submittingBooking()) return;
+
+    this.bookingError.set('');
+    this.submittingBooking.set(true);
+    this.bookingService.create(slotIds).subscribe({
+      next: (booking) => {
+        this.submittingBooking.set(false);
+        void this.router.navigate(['/payment', booking.id]);
+      },
+      error: () => {
+        this.submittingBooking.set(false);
+        this.bookingError.set('Could not reserve these slots. They may have just been booked. Refresh availability and try again.');
+      },
+    });
   }
 
   formatTime(time: string): string {
