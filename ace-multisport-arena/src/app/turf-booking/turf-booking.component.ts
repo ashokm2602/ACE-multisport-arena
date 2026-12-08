@@ -2,6 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { of, switchMap } from 'rxjs';
 import { TurfSlot, TurfSlotService } from '../features/slots/turSlotService';
 
 @Component({
@@ -31,7 +32,13 @@ export class TurfBookingComponent {
     this.loadingSlots.set(Boolean(date));
     if (!date) return;
 
-    this.turfSlotService.getByDate(date).subscribe({
+    this.turfSlotService.getByDate(date).pipe(
+      switchMap((slots) => slots.length > 0
+        ? of(slots)
+        : this.turfSlotService.createForDate(date).pipe(
+            switchMap(() => this.turfSlotService.getByDate(date)),
+          )),
+    ).subscribe({
       next: (slots) => {
         if (request !== this.requestNumber) return;
         this.slots.set([...slots].sort((a, b) => a.startTime.localeCompare(b.startTime)));
